@@ -25,7 +25,7 @@ import org.prebid.mobile.PrebidNativeAd
  */
 internal class NativeAdViewFactory(
     private val messenger: BinaryMessenger,
-    private val flutterApi: AdFlutterApi,
+    private val flutterApi: AdEventSender,
     private val store: NativeAdStore,
 ) : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
 
@@ -45,7 +45,7 @@ internal class NativeAdPlatformView(
     private val context: Context,
     viewId: Int,
     messenger: BinaryMessenger,
-    private val flutterApi: AdFlutterApi,
+    private val flutterApi: AdEventSender,
     private val store: NativeAdStore,
     params: Map<*, *>,
 ) : PlatformView {

@@ -7,6 +7,8 @@ analyzer:
   exclude:
     - pigeons/**
     - lib/src/generated/**
+    # Pigeon's FFIgen / JNIgen config scripts (generated).
+    - tool/pigeon/**
     - build/**
     - android/**
     - ios/**

@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import kotlin.coroutines.suspendCoroutine
 import org.json.JSONObject
 import org.prebid.mobile.EidsPlacement
 import org.prebid.mobile.ExternalUserId
@@ -22,7 +23,7 @@ import org.prebid.mobile.rendering.utils.helpers.AppInfoManager
  */
 internal class PrebidMobileHostApiImpl(
     private val context: Context,
-    private val eventFlutterApi: PrebidEventFlutterApi,
+    private val eventFlutterApi: PrebidEventSender,
     private val releaseAds: () -> Unit,
 ) : PrebidMobileHostApi {
 
@@ -30,10 +31,17 @@ internal class PrebidMobileHostApiImpl(
 
     override fun releaseAds() = releaseAds.invoke()
 
-    override fun initializeSdk(
+    override suspend fun initializeSdk(
         prebidServerUrl: String,
         accountId: String,
         nonTrackingUrl: String?, // iOS only (ATT); Prebid Android has no equivalent.
+    ): InitializationResult = suspendCoroutine { continuation ->
+        initializeSdk(prebidServerUrl, accountId, continuation::resumeWith)
+    }
+
+    private fun initializeSdk(
+        prebidServerUrl: String,
+        accountId: String,
         callback: (Result<InitializationResult>) -> Unit,
     ) {
         PrebidMobile.setPrebidServerAccountId(accountId)
@@ -241,7 +249,7 @@ internal class PrebidMobileHostApiImpl(
             // Called on a background thread; Flutter channels need main.
             val req = request?.toString()
             val res = response?.toString()
-            mainHandler.post { eventFlutterApi.onBidResponse(req, res) {} }
+            mainHandler.post { eventFlutterApi.onBidResponse(req, res) }
         }
         PrebidMobile.setEventDelegate(eventDelegate)
     }
@@ -279,7 +287,7 @@ internal class PrebidMobileHostApiImpl(
 
     // Prebid logs from any thread; Flutter channels need main.
     private fun send(level: Long, message: String) {
-        mainHandler.post { eventFlutterApi.onLog(level, message) {} }
+        mainHandler.post { eventFlutterApi.onLog(level, message) }
     }
 
     /** Restores the console logger, while the current one is still this engine's. */

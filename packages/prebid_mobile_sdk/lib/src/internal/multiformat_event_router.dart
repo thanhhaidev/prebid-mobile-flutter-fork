@@ -1,4 +1,5 @@
 import '../generated/prebid_api.g.dart';
+import 'native_interop.dart';
 import 'session.dart';
 
 /// Routes [MultiformatFlutterApi] events (auto-refreshed results) to the
@@ -9,10 +10,10 @@ class MultiformatEventRouter implements MultiformatFlutterApi {
   MultiformatEventRouter._() {
     // Created with this isolate's first multiformat or Original API unit.
     releasePreviousIsolateAds();
-    MultiformatFlutterApi.setUp(this);
+    if (nativeInteropAvailable) MultiformatFlutterApi.setUp(this);
   }
 
-  /// The process-wide router, bound to the channel on first use.
+  /// The process-wide router, registered on first use.
   static final MultiformatEventRouter instance = MultiformatEventRouter._();
 
   final Map<int, void Function(MultiformatBidResult result)> _handlers = {};

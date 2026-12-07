@@ -4,6 +4,7 @@ import 'ad_enums.dart';
 import 'ad_listener.dart';
 import 'external_user_id.dart';
 import 'generated/prebid_api.g.dart';
+import 'internal/native_interop.dart';
 import 'internal/pigeon_conversions.dart';
 import 'targeting.dart';
 
@@ -33,9 +34,14 @@ class PrebidMobile {
   // Static members only.
   PrebidMobile._();
 
-  /// The platform channel to the native SDK; tests replace it with a mock.
+  /// The native SDK, through Pigeon's Native Interop; tests replace it with
+  /// a mock. Resolved on first use (a static field is lazy): JNI isn't ready
+  /// before `main()`. Off Android and iOS (a host test, the web) it's the
+  /// platform channel API, whose calls fail with a `PlatformException`.
   @visibleForTesting
-  static PrebidMobileHostApi api = PrebidMobileHostApi();
+  static PrebidMobileHostApi api = nativeInteropAvailable
+      ? PrebidMobileHostApi.createWithNativeInteropApi()
+      : PrebidMobileHostApi();
 
   static bool _initialized = false;
 
@@ -473,11 +479,11 @@ class PrebidMobile {
   }
 }
 
-/// Owns the [PrebidEventFlutterApi] channel and forwards to the listener set
-/// with [PrebidMobile.setEventListener].
+/// The [PrebidEventFlutterApi] receiver: forwards to the listeners set with
+/// [PrebidMobile.setEventListener] and [PrebidMobile.setLogListener].
 class _PrebidEventReceiver implements PrebidEventFlutterApi {
   _PrebidEventReceiver._() {
-    PrebidEventFlutterApi.setUp(this);
+    if (nativeInteropAvailable) PrebidEventFlutterApi.setUp(this);
   }
 
   static final _PrebidEventReceiver instance = _PrebidEventReceiver._();
@@ -500,3 +506,8 @@ class _PrebidEventReceiver implements PrebidEventFlutterApi {
 /// The host API the package's own code uses: [PrebidMobile.api], which tests
 /// swap. Not exported.
 PrebidMobileHostApi prebidMobileHostApi() => PrebidMobile.api;
+
+/// The [PrebidEventFlutterApi] receiver, which tests call as the native side
+/// would. Not exported.
+@visibleForTesting
+PrebidEventFlutterApi prebidEventReceiver() => _PrebidEventReceiver.instance;

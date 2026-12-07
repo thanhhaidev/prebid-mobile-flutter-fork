@@ -50,3 +50,7 @@ Package.resolved
 local.properties
 # Android Studio's daemon JVM criteria; CI and the Flutter CLI pick the JDK.
 gradle-daemon-jvm.properties
+
+# Pigeon Native Interop: swiftc intermediates FFIgen leaves next to its
+# Objective-C bridge.
+*_objc_gen/*.o

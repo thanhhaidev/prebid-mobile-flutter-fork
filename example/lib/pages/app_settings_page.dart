@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../demo/demo_screen.dart' show DemoScaffold;
 import '../services/app_settings.dart';

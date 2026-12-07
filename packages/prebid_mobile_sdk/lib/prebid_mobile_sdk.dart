@@ -55,7 +55,7 @@ export 'src/native_ad.dart';
 export 'src/native_ad_enums.dart';
 export 'src/native_parameters.dart';
 export 'src/original_api.dart';
-export 'src/prebid_mobile.dart' hide prebidMobileHostApi;
+export 'src/prebid_mobile.dart' hide prebidEventReceiver, prebidMobileHostApi;
 export 'src/preloaded_banner_ad.dart';
 export 'src/rewarded_ad.dart';
 export 'src/targeting.dart';

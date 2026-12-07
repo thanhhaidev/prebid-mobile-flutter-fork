@@ -4,12 +4,12 @@ import PrebidMobile
 /// PrebidMobileHostApi: SDK initialization and the Prebid settings.
 /// `releaseAds` destroys every ad of this engine (Dart hot restart).
 final class PrebidMobileHostApiImpl: PrebidMobileHostApi {
-    private let eventFlutterApi: PrebidEventFlutterApi
+    private let eventFlutterApi: PrebidEventSender
     private let releaseAllAds: () -> Void
     // Strong reference: Prebid holds its event delegate weakly.
     private var eventDelegate: BidEventForwarder?
 
-    init(eventFlutterApi: PrebidEventFlutterApi, releaseAds: @escaping () -> Void) {
+    init(eventFlutterApi: PrebidEventSender, releaseAds: @escaping () -> Void) {
         self.eventFlutterApi = eventFlutterApi
         self.releaseAllAds = releaseAds
     }
@@ -368,10 +368,10 @@ final class PrebidMobileHostApiImpl: PrebidMobileHostApi {
 final class PluginLogger: NSObject, PrebidLogger {
     // Set on main, read on Prebid's logging queues.
     private let lock = NSLock()
-    private var _api: PrebidEventFlutterApi?
+    private var _api: PrebidEventSender?
     private var _silenced = false
 
-    var api: PrebidEventFlutterApi? {
+    var api: PrebidEventSender? {
         get { locked { _api } }
         set { locked { _api = newValue } }
     }
@@ -403,16 +403,16 @@ final class PluginLogger: NSObject, PrebidLogger {
         guard !silenced, let api = api, level.rawValue >= Log.logLevel.rawValue else { return }
         let message = "\(object)"
         DispatchQueue.main.async {
-            api.onLog(level: Int64(level.rawValue), message: message) { _ in }
+            api.onLog(level: Int64(level.rawValue), message: message)
         }
     }
 }
 
 /// `PrebidEventDelegate` → Flutter. Prebid calls it on a background queue.
 final class BidEventForwarder: NSObject, PrebidEventDelegate {
-    private let api: PrebidEventFlutterApi
+    private let api: PrebidEventSender
 
-    init(api: PrebidEventFlutterApi) {
+    init(api: PrebidEventSender) {
         self.api = api
     }
 
@@ -420,7 +420,7 @@ final class BidEventForwarder: NSObject, PrebidEventDelegate {
         let request = requestData.flatMap { String(data: $0, encoding: .utf8) }
         let response = responseData.flatMap { String(data: $0, encoding: .utf8) }
         DispatchQueue.main.async { [api] in
-            api.onBidResponse(request: request, response: response) { _ in }
+            api.onBidResponse(request: request, response: response)
         }
     }
 }

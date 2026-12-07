@@ -1,40 +1,25 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:prebid_mobile_sdk/src/generated/prebid_api.g.dart';
+import 'package:prebid_mobile_sdk/src/internal/ad_event_router.dart';
+import 'package:prebid_mobile_sdk/src/internal/multiformat_event_router.dart';
+import 'package:prebid_mobile_sdk/src/prebid_mobile.dart';
 
-/// Sends [event] the way the native side does: over the Pigeon
-/// `AdFlutterApi.onAdEvent` channel. An ad must exist (it binds the
-/// channel).
-Future<void> sendAdEvent(AdEvent event) => _send(
-  'dev.flutter.pigeon.prebid_mobile_sdk.AdFlutterApi.onAdEvent',
-  [event],
-);
+// The native side reaches these receivers through Pigeon's Native Interop,
+// which a desktop test host doesn't have: tests call them directly.
 
-/// Sends Prebid's `onDemandRefreshed` for [adId] over the Pigeon
-/// `MultiformatFlutterApi` channel. An Original API unit must exist.
-Future<void> sendDemandRefreshed(
-  int adId,
-  MultiformatBidResult result,
-) => _send(
-  'dev.flutter.pigeon.prebid_mobile_sdk.MultiformatFlutterApi.onDemandRefreshed',
-  [adId, result],
-);
+/// Delivers [event] the way the native side does, through the
+/// `AdFlutterApi` receiver.
+Future<void> sendAdEvent(AdEvent event) =>
+    AdEventRouter.instance.onAdEvent(event);
 
-/// Sends a bid request / response pair over `PrebidEventFlutterApi`.
-Future<void> sendBidResponse(String? request, String? response) => _send(
-  'dev.flutter.pigeon.prebid_mobile_sdk.PrebidEventFlutterApi.onBidResponse',
-  [request, response],
-);
+/// Delivers Prebid's `onDemandRefreshed` for [adId] through the
+/// `MultiformatFlutterApi` receiver.
+Future<void> sendDemandRefreshed(int adId, MultiformatBidResult result) =>
+    MultiformatEventRouter.instance.onDemandRefreshed(adId, result);
 
-/// Sends a Prebid log message over `PrebidEventFlutterApi`.
-Future<void> sendLog(int level, String message) => _send(
-  'dev.flutter.pigeon.prebid_mobile_sdk.PrebidEventFlutterApi.onLog',
-  [level, message],
-);
+/// Delivers a bid request / response pair through `PrebidEventFlutterApi`.
+Future<void> sendBidResponse(String? request, String? response) =>
+    prebidEventReceiver().onBidResponse(request, response);
 
-Future<void> _send(String channel, List<Object?> arguments) =>
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .handlePlatformMessage(
-          channel,
-          PrebidMobileHostApi.pigeonChannelCodec.encodeMessage(arguments),
-          (_) {},
-        );
+/// Delivers a Prebid log message through `PrebidEventFlutterApi`.
+Future<void> sendLog(int level, String message) =>
+    prebidEventReceiver().onLog(level, message);

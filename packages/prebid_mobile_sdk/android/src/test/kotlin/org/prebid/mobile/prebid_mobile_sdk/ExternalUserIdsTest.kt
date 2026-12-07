@@ -1,7 +1,6 @@
 package org.prebid.mobile.prebid_mobile_sdk
 
 import android.content.Context
-import io.flutter.plugin.common.BinaryMessenger
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -16,7 +15,7 @@ import org.prebid.mobile.TargetingParams
 internal class ExternalUserIdsTest {
     private val api = PrebidMobileHostApiImpl(
         mock(Context::class.java),
-        PrebidEventFlutterApi(mock(BinaryMessenger::class.java)),
+        DartCalls(binding = null).prebidEvents,
         releaseAds = {},
     )
 

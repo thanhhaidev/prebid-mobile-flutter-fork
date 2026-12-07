@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart' show MobileAds;
+import 'package:material_ui/material_ui.dart';
 import 'package:prebid_mobile_sdk/prebid_mobile_sdk.dart';
 
 import '../demo/demo_screen.dart' show DemoScaffold;

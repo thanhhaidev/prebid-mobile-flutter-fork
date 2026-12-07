@@ -6,6 +6,8 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import java.util.EnumSet
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
 import org.prebid.mobile.AdSize
 import org.prebid.mobile.AdUnit
 import org.prebid.mobile.BannerAdUnit
@@ -52,7 +54,7 @@ private class MultiformatAdUnit(
 
 /** MultiformatAdHostApi: the Original API (fetchDemand → targeting keywords). */
 internal class MultiformatAdHostApiImpl(
-    private val flutterApi: MultiformatFlutterApi,
+    private val flutterApi: MultiformatEventSender,
     private val activity: () -> Activity?,
 ) : MultiformatAdHostApi {
 
@@ -60,26 +62,23 @@ internal class MultiformatAdHostApiImpl(
     private val refreshSeconds = mutableMapOf<Long, Int>()
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    override fun fetchDemand(
-        adId: Long,
-        config: MultiformatAdRequestConfig,
-        callback: (Result<MultiformatBidResult>) -> Unit,
-    ) {
-        cancelRefresh(adId)
-        adUnits.remove(adId)?.let(::release)
-        if (!PrebidMobile.isSdkInitialized()) return callback(Result.success(notInitializedResult))
-        val adUnit = makeAdUnit(config)
-        adUnits[adId] = adUnit
-        inFlight += adUnit
-        adUnit.fetchDemand { bidInfo ->
-            val result = bidInfo.toMultiformatResult()
-            mainHandler.post {
-                inFlight -= adUnit
-                callback(Result.success(result))
-                if (adUnits[adId] === adUnit) scheduleRefresh(adId) else adUnit.destroy()
+    override suspend fun fetchDemand(adId: Long, config: MultiformatAdRequestConfig): MultiformatBidResult =
+        suspendCoroutine { continuation ->
+            cancelRefresh(adId)
+            adUnits.remove(adId)?.let(::release)
+            if (!PrebidMobile.isSdkInitialized()) return@suspendCoroutine continuation.resume(notInitializedResult)
+            val adUnit = makeAdUnit(config)
+            adUnits[adId] = adUnit
+            inFlight += adUnit
+            adUnit.fetchDemand { bidInfo ->
+                val result = bidInfo.toMultiformatResult()
+                mainHandler.post {
+                    inFlight -= adUnit
+                    continuation.resume(result)
+                    if (adUnits[adId] === adUnit) scheduleRefresh(adId) else adUnit.destroy()
+                }
             }
         }
-    }
 
     private fun makeAdUnit(config: MultiformatAdRequestConfig): OriginalAdUnit {
         val sizes = bannerSizes(config)
@@ -213,14 +212,11 @@ internal class MultiformatAdHostApiImpl(
                     mainHandler.post {
                         inFlight -= adUnit
                         if (adUnits[adId] === adUnit) {
-                            flutterApi.onDemandRefreshed(adId, result) { reply ->
-                                // No Dart handler (none registered, or gone
-                                // after a hot restart): nothing can receive
+                            flutterApi.onDemandRefreshed(adId, result) {
+                                // No Dart handler (none registered, or a stale
+                                // one after a hot restart): nothing can receive
                                 // refreshes, so stop auctioning for them.
-                                val error = reply.exceptionOrNull() as? FlutterError
-                                if (error?.code == "channel-error" && adUnits[adId] === adUnit) {
-                                    cancelRefresh(adId)
-                                }
+                                if (adUnits[adId] === adUnit) cancelRefresh(adId)
                             }
                         } else {
                             adUnit.destroy()
@@ -265,18 +261,18 @@ internal class MultiformatAdHostApiImpl(
         return true
     }
 
-    override fun findPrebidCreativeSize(adId: Long, callback: (Result<List<Long>?>) -> Unit) {
+    override suspend fun findPrebidCreativeSize(adId: Long): List<Long>? = suspendCoroutine { continuation ->
         val banner = activity()?.window?.decorView?.let { findGmaBannerViews(it).singleOrNull() }
-            ?: return callback(Result.success(null))
+            ?: return@suspendCoroutine continuation.resume(null)
         AdViewUtils.findPrebidCreativeSize(
             banner,
             object : AdViewUtils.PbFindSizeListener {
                 override fun success(width: Int, height: Int) {
-                    mainHandler.post { callback(Result.success(listOf(width.toLong(), height.toLong()))) }
+                    mainHandler.post { continuation.resume(listOf(width.toLong(), height.toLong())) }
                 }
 
                 override fun failure(error: PbFindSizeError) {
-                    mainHandler.post { callback(Result.success(null)) }
+                    mainHandler.post { continuation.resume(null) }
                 }
             },
         )

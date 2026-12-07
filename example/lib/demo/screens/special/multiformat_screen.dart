@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart' as gma;
+import 'package:material_ui/material_ui.dart';
 import 'package:prebid_mobile_sdk/prebid_mobile_sdk.dart';
 
 import '../../demo_screen.dart';

@@ -9,7 +9,7 @@ import org.prebid.mobile.rendering.interstitial.rewarded.Reward
 
 /** RewardedAdHostApi: rendering rewarded ads (Prebid renders). */
 internal class RewardedAdHostApiImpl(
-    private val flutterApi: AdFlutterApi,
+    private val flutterApi: AdEventSender,
     private val activity: () -> Activity?,
 ) : RewardedAdHostApi {
 
@@ -71,7 +71,7 @@ internal class RewardedAdHostApiImpl(
                             ext = reward?.ext?.toMap(),
                         ),
                     ),
-                ) {}
+                )
             }
         })
 

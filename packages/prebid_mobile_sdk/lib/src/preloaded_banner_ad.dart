@@ -9,6 +9,7 @@ import 'banner_ad.dart';
 import 'companion/ad_view_state.dart';
 import 'companion/preloaded_banner.dart';
 import 'generated/prebid_api.g.dart';
+import 'internal/native_interop.dart';
 import 'internal/ortb.dart';
 import 'internal/session.dart';
 import 'video_parameters.dart';
@@ -61,9 +62,14 @@ class PrebidPreloadedBannerAd {
     this.videoListener,
   });
 
-  /// The platform API; replaced in tests.
+  /// The native SDK, through Pigeon's Native Interop; tests replace it with
+  /// a mock. Resolved on first use (a static field is lazy): JNI isn't ready
+  /// before `main()`. Off Android and iOS (a host test, the web) it's the
+  /// platform channel API, whose calls fail with a `PlatformException`.
   @visibleForTesting
-  static BannerAdHostApi api = BannerAdHostApi();
+  static BannerAdHostApi api = nativeInteropAvailable
+      ? BannerAdHostApi.createWithNativeInteropApi()
+      : BannerAdHostApi();
 
   /// See [PrebidBannerAd.configId].
   final String configId;

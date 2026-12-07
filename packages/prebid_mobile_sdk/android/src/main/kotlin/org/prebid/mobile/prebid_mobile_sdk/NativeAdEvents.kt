@@ -21,7 +21,7 @@ import org.prebid.mobile.PrebidNativeAdEventListener
  */
 internal class NativeAdEvents(
     private val adId: Long,
-    private val flutterApi: AdFlutterApi,
+    private val flutterApi: AdEventSender,
 ) : PrebidNativeAdEventListener {
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -115,7 +115,7 @@ internal class NativeAdEvents(
 
     private fun send(name: String) {
         mainHandler.post {
-            flutterApi.onAdEvent(AdEvent(adId = adId, eventName = name)) {}
+            flutterApi.onAdEvent(AdEvent(adId = adId, eventName = name))
         }
     }
 

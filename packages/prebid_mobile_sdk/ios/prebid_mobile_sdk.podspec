@@ -16,8 +16,13 @@ ads, targeting and privacy.
   s.author           = { 'Prebid Mobile Flutter contributors' => 'https://github.com/prebid/prebid-mobile-flutter/graphs/contributors' }
   s.source           = { :path => '.' }
   # Shared with the Swift Package (ios/prebid_mobile_sdk/) so CocoaPods and SPM
-  # build the same sources.
-  s.source_files = 'prebid_mobile_sdk/Sources/prebid_mobile_sdk/**/*.swift'
+  # build the same sources: the plugin's Swift and the Objective-C bridge that
+  # Pigeon's Native Interop (FFIgen) generates in prebid_mobile_sdk_objc_gen/.
+  s.source_files = 'prebid_mobile_sdk/Sources/{prebid_mobile_sdk,prebid_mobile_sdk_objc_gen}/**/*.{swift,h,m}'
+  # The bridge's header is a copy of the module's Swift header with the same
+  # include guard: public, the umbrella header would include it first and
+  # hide the real one (PrebidMobileSdkPlugin) from the app.
+  s.private_header_files = 'prebid_mobile_sdk/Sources/prebid_mobile_sdk_objc_gen/*.h'
   s.resource_bundles = {
     'prebid_mobile_sdk_privacy' => ['prebid_mobile_sdk/Sources/prebid_mobile_sdk/Resources/PrivacyInfo.xcprivacy']
   }

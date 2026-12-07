@@ -9,6 +9,7 @@ import 'companion/ad_view_channel.dart';
 import 'generated/prebid_api.g.dart';
 import 'internal/ad_event_router.dart';
 import 'internal/ad_ids.dart';
+import 'internal/native_interop.dart';
 import 'internal/pigeon_conversions.dart';
 import 'internal/session.dart';
 import 'internal/values.dart';
@@ -443,9 +444,14 @@ class PrebidNativeAd {
     releasePreviousIsolateAds();
   }
 
-  /// The platform channel to the native SDK; tests replace it with a mock.
+  /// The native SDK, through Pigeon's Native Interop; tests replace it with
+  /// a mock. Resolved on first use (a static field is lazy): JNI isn't ready
+  /// before `main()`. Off Android and iOS (a host test, the web) it's the
+  /// platform channel API, whose calls fail with a `PlatformException`.
   @visibleForTesting
-  static NativeAdHostApi api = NativeAdHostApi();
+  static NativeAdHostApi api = nativeInteropAvailable
+      ? NativeAdHostApi.createWithNativeInteropApi()
+      : NativeAdHostApi();
 
   final int _adId;
 

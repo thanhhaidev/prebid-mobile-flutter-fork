@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import 'generated/prebid_api.g.dart';
+import 'internal/native_interop.dart';
 import 'internal/ortb.dart';
 
 /// Manages targeting information and privacy settings for Prebid Mobile.
@@ -35,9 +36,14 @@ class PrebidTargeting {
   // Static members only.
   PrebidTargeting._();
 
-  /// The platform channel to the native SDK; tests replace it with a mock.
+  /// The native SDK, through Pigeon's Native Interop; tests replace it with
+  /// a mock. Resolved on first use (a static field is lazy): JNI isn't ready
+  /// before `main()`. Off Android and iOS (a host test, the web) it's the
+  /// platform channel API, whose calls fail with a `PlatformException`.
   @visibleForTesting
-  static TargetingHostApi api = TargetingHostApi();
+  static TargetingHostApi api = nativeInteropAvailable
+      ? TargetingHostApi.createWithNativeInteropApi()
+      : TargetingHostApi();
 
   // ---------------------------------------------------------------------------
   // COPPA

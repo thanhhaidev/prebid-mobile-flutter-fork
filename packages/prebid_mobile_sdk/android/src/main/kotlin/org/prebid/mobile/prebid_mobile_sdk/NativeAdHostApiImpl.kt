@@ -9,7 +9,7 @@ import org.prebid.mobile.PrebidNativeAd
  * stays in the [NativeAdStore] for the native view that renders or tracks it.
  */
 internal class NativeAdHostApiImpl(
-    private val flutterApi: AdFlutterApi,
+    private val flutterApi: AdEventSender,
     private val store: NativeAdStore,
 ) : NativeAdHostApi {
 
@@ -42,7 +42,7 @@ internal class NativeAdHostApiImpl(
         val nativeAd = cacheId?.let { PrebidNativeAd.create(it) }
             ?: return flutterApi.sendAdFailed(adId, "Failed to parse native ad")
         store.put(adId, nativeAd)
-        flutterApi.onAdEvent(AdEvent(adId = adId, eventName = "onAdLoaded", nativeAd = nativeAd.toNativeAdData())) {}
+        flutterApi.onAdEvent(AdEvent(adId = adId, eventName = "onAdLoaded", nativeAd = nativeAd.toNativeAdData()))
     }
 
     override fun destroy(adId: Long) {

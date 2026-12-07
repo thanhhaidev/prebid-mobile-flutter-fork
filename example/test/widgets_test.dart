@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:prebid_mobile_sdk_example/data/demo_item.dart';
 import 'package:prebid_mobile_sdk_example/demo/configure_ad_dialog.dart';
 import 'package:prebid_mobile_sdk_example/demo/event_counter.dart';

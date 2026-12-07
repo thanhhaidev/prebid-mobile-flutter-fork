@@ -4,6 +4,17 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking:** requires Flutter 3.50 or newer (was 3.44).
+- Dart and the native SDK talk through Pigeon's Native Interop (Swift FFI on
+  iOS, Kotlin JNI on Android) instead of platform channels: calls are direct
+  function calls, and each one reaches the plugin of the engine making it.
+  The package now depends on `ffi`, `jni` and `objective_c`; the Android
+  library on `kotlinx-coroutines-android`.
+
 ## [1.1.0] - 2026-10-30
 
 ### Added

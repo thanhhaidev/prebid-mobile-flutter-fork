@@ -5,13 +5,13 @@ import UIKit
 /// MultiformatAdHostApi: the Original API (PrebidAdUnit fetchDemand → targeting keywords).
 final class MultiformatAdHostApiImpl: MultiformatAdHostApi {
 
-    private let flutterApi: MultiformatFlutterApi
+    private let flutterApi: MultiformatEventSender
     private var adUnits: [Int64: PrebidAdUnit] = [:]
     private var refreshSeconds: [Int64: Int64] = [:]
     /// This engine's window, where its banners are.
     var engineWindow: () -> UIWindow? = { nil }
 
-    init(flutterApi: MultiformatFlutterApi) {
+    init(flutterApi: MultiformatEventSender) {
         self.flutterApi = flutterApi
     }
 
@@ -48,7 +48,7 @@ final class MultiformatAdHostApiImpl: MultiformatAdHostApi {
                 }
                 completion(.success(result))
             } else if let self = self, let adUnit = adUnit, self.adUnits[adId] === adUnit {
-                self.flutterApi.onDemandRefreshed(adId: adId, result: result) { _ in }
+                self.flutterApi.onDemandRefreshed(adId: adId, result: result)
             }
         }
     }

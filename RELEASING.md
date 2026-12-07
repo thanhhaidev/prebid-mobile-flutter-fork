@@ -80,12 +80,14 @@ does the dry run.
 ## Native SDK updates
 
 - **Dependabot** opens one PR for the `org.prebid:*` Android artifacts of all
-  packages, and one for a new major of the Swift packages.
+  packages. It doesn't watch the Swift packages: their `Package.swift`
+  depends on `../FlutterFramework`, which the Flutter tool generates at build
+  time, so Dependabot can't resolve it.
 - **[Native SDK check](.github/workflows/native-sdk-check.yml)** runs every
   Monday: it compares the newest Prebid releases (Maven Central, CocoaPods
   trunk) with `tool/compatibility.json` and opens or updates an
-  issue labeled `native-sdk-update` with a checklist. It covers what
-  Dependabot can't: CocoaPods and minor iOS releases. Run it locally with
+  issue labeled `native-sdk-update` with a checklist. It covers every iOS
+  release (CocoaPods and SPM, majors included). Run it locally with
   `.github/scripts/native-sdk-check.sh --dry-run`.
 
 A Prebid update touches Android and iOS together: bump the Gradle artifacts,

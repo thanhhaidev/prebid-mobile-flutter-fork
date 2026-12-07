@@ -4,10 +4,10 @@ import UIKit
 
 /// InterstitialAdHostApi: rendering interstitials (Prebid renders).
 final class InterstitialAdHostApiImpl: InterstitialAdHostApi {
-    private let flutterApi: AdFlutterApi
+    private let flutterApi: AdEventSender
     let store: FullscreenAdStore
 
-    init(flutterApi: AdFlutterApi) {
+    init(flutterApi: AdEventSender) {
         self.flutterApi = flutterApi
         store = FullscreenAdStore(flutterApi: flutterApi)
     }
@@ -62,10 +62,10 @@ final class InterstitialAdHostApiImpl: InterstitialAdHostApi {
 
 private final class InterstitialDelegate: NSObject, InterstitialAdUnitDelegate {
     let adId: Int64
-    let flutterApi: AdFlutterApi
+    let flutterApi: AdEventSender
     let handler: BidKeepingInterstitialHandler
 
-    init(adId: Int64, flutterApi: AdFlutterApi, handler: BidKeepingInterstitialHandler) {
+    init(adId: Int64, flutterApi: AdEventSender, handler: BidKeepingInterstitialHandler) {
         self.adId = adId
         self.flutterApi = flutterApi
         self.handler = handler
@@ -73,28 +73,28 @@ private final class InterstitialDelegate: NSObject, InterstitialAdUnitDelegate {
 
     func interstitialDidReceiveAd(_ interstitial: InterstitialRenderingAdUnit) {
         let event = AdEvent(adId: adId, eventName: "onAdLoaded", winningBid: handler.bidResponse?.winningBidData)
-        flutterApi.onAdEvent(event: event) { _ in }
+        flutterApi.onAdEvent(event: event)
     }
 
     func interstitial(_ interstitial: InterstitialRenderingAdUnit, didFailToReceiveAdWithError error: Error?) {
         flutterApi.onAdEvent(
             event: AdEvent(adId: adId, eventName: "onAdFailed", error: PrebidErrorFormatter.describe(error))
-        ) { _ in }
+        )
     }
 
     func interstitialWillPresentAd(_ interstitial: InterstitialRenderingAdUnit) {
-        flutterApi.onAdEvent(event: AdEvent(adId: adId, eventName: "onAdDisplayed")) { _ in }
+        flutterApi.onAdEvent(event: AdEvent(adId: adId, eventName: "onAdDisplayed"))
     }
 
     func interstitialDidDismissAd(_ interstitial: InterstitialRenderingAdUnit) {
-        flutterApi.onAdEvent(event: AdEvent(adId: adId, eventName: "onAdClosed")) { _ in }
+        flutterApi.onAdEvent(event: AdEvent(adId: adId, eventName: "onAdClosed"))
     }
 
     func interstitialDidClickAd(_ interstitial: InterstitialRenderingAdUnit) {
-        flutterApi.onAdEvent(event: AdEvent(adId: adId, eventName: "onAdClicked")) { _ in }
+        flutterApi.onAdEvent(event: AdEvent(adId: adId, eventName: "onAdClicked"))
     }
 
     func interstitialDidExpireAd(_ interstitial: InterstitialRenderingAdUnit) {
-        flutterApi.onAdEvent(event: AdEvent(adId: adId, eventName: "onAdExpired")) { _ in }
+        flutterApi.onAdEvent(event: AdEvent(adId: adId, eventName: "onAdExpired"))
     }
 }

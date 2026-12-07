@@ -54,13 +54,13 @@ final class BidKeepingRewardedHandler: NSObject, RewardedEventHandlerProtocol {
 /// The interstitial or rewarded units of one engine by ad id, with their
 /// delegates (Prebid holds a delegate weakly), and how they're shown.
 final class FullscreenAdStore {
-    private let flutterApi: AdFlutterApi
+    private let flutterApi: AdEventSender
     /// The engine's window, to present ads in (set from the registrar); the
     /// foreground key window when it returns nil.
     var engineWindow: () -> UIWindow? = { nil }
     private var units: [Int64: (unit: FullscreenRenderingAdUnit, delegate: AnyObject)] = [:]
 
-    init(flutterApi: AdFlutterApi) {
+    init(flutterApi: AdEventSender) {
         self.flutterApi = flutterApi
     }
 

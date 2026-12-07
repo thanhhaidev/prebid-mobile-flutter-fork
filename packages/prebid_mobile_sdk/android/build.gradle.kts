@@ -80,6 +80,9 @@ android {
 
 dependencies {
     implementation("org.prebid:prebid-mobile-sdk:3.4.1")
+    // Native → Dart calls: Pigeon's Native Interop Flutter APIs are suspend
+    // functions.
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     testImplementation("org.jetbrains.kotlin:kotlin-test")
     testImplementation("org.mockito:mockito-core:5.0.0")
     // The real org.json: android.jar only has stubs that throw in unit tests.

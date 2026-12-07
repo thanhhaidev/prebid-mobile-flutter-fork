@@ -4,11 +4,11 @@ import PrebidMobile
 /// NativeAdHostApi: In-App native ads. The assets go to Dart; the ad itself
 /// stays in the [NativeAdStore] for the native view that renders or tracks it.
 final class NativeAdHostApiImpl: NativeAdHostApi {
-    private let flutterApi: AdFlutterApi
+    private let flutterApi: AdEventSender
     private let nativeAdStore: NativeAdStore
     private var nativeRequests: [Int64: NativeRequest] = [:]
 
-    init(flutterApi: AdFlutterApi, store: NativeAdStore) {
+    init(flutterApi: AdEventSender, store: NativeAdStore) {
         self.flutterApi = flutterApi
         self.nativeAdStore = store
     }
@@ -52,9 +52,7 @@ final class NativeAdHostApiImpl: NativeAdHostApi {
             adId, ad: nativeAd,
             delegate: NativeAdEventForwarder(adId: adId, flutterApi: flutterApi)
         )
-        flutterApi.onAdEvent(event: AdEvent(adId: adId, eventName: "onAdLoaded", nativeAd: nativeAd.nativeAdData)) {
-            _ in
-        }
+        flutterApi.onAdEvent(event: AdEvent(adId: adId, eventName: "onAdLoaded", nativeAd: nativeAd.nativeAdData))
     }
 
     func destroy(adId: Int64) throws {

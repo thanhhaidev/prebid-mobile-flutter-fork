@@ -6,9 +6,9 @@ PODS:
   - Flutter (1.0.0)
   - Google-Mobile-Ads-SDK (13.11.0):
     - GoogleUserMessagingPlatform (>= 1.1)
-  - google_mobile_ads (9.1.0):
+  - google_mobile_ads (9.2.0):
     - Flutter
-    - Google-Mobile-Ads-SDK (~> 13.7)
+    - Google-Mobile-Ads-SDK (~> 13.11)
     - webview_flutter_wkwebview
   - GoogleAds-IMA-iOS-SDK (3.27.4)
   - GoogleUserMessagingPlatform (3.1.0)
@@ -112,22 +112,22 @@ SPEC CHECKSUMS:
   AppLovinSDK: f3da9503e8193d8c4badc1a9965d73a0779812fa
   Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
   Google-Mobile-Ads-SDK: 09d0868abe43b9f851b7b340a245679f0eafc96c
-  google_mobile_ads: 6b1c16497394528f4a59e76e2fc947cb32b101e2
+  google_mobile_ads: 2d3c1fe797954fe6a4103b74eff2375c08eab20e
   GoogleAds-IMA-iOS-SDK: 1c696013d47bc3cafa48b7de9c8196941bd3105b
   GoogleUserMessagingPlatform: befe603da6501006420c206222acd449bba45a9c
   integration_test: 4a889634ef21a45d28d50d622cf412dc6d9f586e
   interactive_media_ads: 74c714e953f0d4cea16eab9412cee383482af174
-  prebid_mobile_sdk: 3028ef95eb69f920acbb75031d307895436edf91
-  prebid_mobile_sdk_admob: c0d21351b5a4703beef77afb3f464b49a519aa1e
-  prebid_mobile_sdk_gam: 947d83dfca28d9d61195ff4237fb10972e25cd35
-  prebid_mobile_sdk_max: 74ab55912e0f9eae63efae2d5a8ce12f6349a723
+  prebid_mobile_sdk: a323069bca7e6bb319151b8b10cc24f86e0cfb6e
+  prebid_mobile_sdk_admob: ca7370608bad5ed8c40b072590288381e44c05cb
+  prebid_mobile_sdk_gam: 9d30aa71d2cc2cdf6a2146fe6fca870c07655dae
+  prebid_mobile_sdk_max: a313a95733ee22541205c1088980a5f58b5f6b9d
   PrebidMobile: 2ebb30717214023ac5178f050a4aa1a7c41396d6
   PrebidMobileAdMobAdapters: ace94831a3e855c068410f912d0763f15add8a7f
   PrebidMobileGAMEventHandlers: b79e23615d5903aeeb1421070ed8a5e628978d34
   PrebidMobileMAXAdapters: 1efd6bbf00e7d30f6df34d7d4357c1da0cbebcf9
-  shared_preferences_foundation: 7036424c3d8ec98dfe75ff1667cb0cd531ec82bb
+  shared_preferences_foundation: a7c3904f2dedb3701dd1903cb152ef5e7df92422
   url_launcher_ios: 7a95fa5b60cc718a708b8f2966718e93db0cef1b
-  video_player_avfoundation: 3453f792138786248960ca029747fcd9f318ef52
+  video_player_avfoundation: a0f7b0f7f7d91c3d33f7a746bc3fbb57a6fae803
   webview_flutter_wkwebview: 8ebf4fded22593026f7dbff1fbff31ea98573c8d
 
 PODFILE CHECKSUM: 3ba3a73b1b12adcf321a227a745625fe0888cc82

@@ -31,21 +31,7 @@ updates:
       prefix: build
     labels: [dependencies, native-sdk-update]
 
-  # Native SDKs, iOS (Swift Package Manager). `from:` accepts every release up
-  # to the next major, so Dependabot only opens a PR for a new major version;
-  # new minor / patch releases (and CocoaPods, which Dependabot doesn't
-  # support) are reported by .github/workflows/native-sdk-check.yml.
-  - package-ecosystem: swift
-    directories:
-      - /packages/prebid_mobile_sdk/ios/prebid_mobile_sdk
-      - /packages/prebid_mobile_sdk_gam/ios/prebid_mobile_sdk_gam
-      - /packages/prebid_mobile_sdk_admob/ios/prebid_mobile_sdk_admob
-      - /packages/prebid_mobile_sdk_max/ios/prebid_mobile_sdk_max
-    schedule:
-      interval: weekly
-    groups:
-      native-ios:
-        patterns: ['*']
-    commit-message:
-      prefix: build
-    labels: [dependencies, native-sdk-update]
+  # No `swift` entry: since Flutter 3.44 every plugin's Package.swift depends
+  # on `../FlutterFramework`, a package the Flutter tool generates at build
+  # time, so Dependabot can't resolve it. New Prebid iOS releases, majors
+  # included, are reported by .github/workflows/native-sdk-check.yml.

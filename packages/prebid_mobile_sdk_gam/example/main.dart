@@ -7,7 +7,7 @@
 // `MobileAds.instance.initialize()` from google_mobile_ads). The full example
 // app is in the repository:
 // https://github.com/prebid/prebid-mobile-flutter/tree/main/example
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:prebid_mobile_sdk/prebid_mobile_sdk.dart';
 import 'package:prebid_mobile_sdk_gam/prebid_mobile_sdk_gam.dart';
 

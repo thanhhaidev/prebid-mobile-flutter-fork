@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show ThemeMode, ValueNotifier;
+import 'package:material_ui/material_ui.dart' show ThemeMode, ValueNotifier;
 import 'package:prebid_mobile_sdk/prebid_mobile_sdk.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

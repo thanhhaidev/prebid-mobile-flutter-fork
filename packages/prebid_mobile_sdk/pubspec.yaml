@@ -17,22 +17,38 @@ resolution: workspace
 
 environment:
   sdk: ^3.12.0
-  flutter: '>=3.44.0'
+  # 3.50 exposes engine ids on plugin bindings and registrars, which Pigeon's
+  # Native Interop needs to route each call to the calling engine's plugin.
+  flutter: '>=3.50.0'
 
 dependencies:
   flutter:
     sdk: flutter
+  # Runtime of the Pigeon Native Interop bindings in lib/src/generated/:
+  # Swift FFI (ffi, objective_c) and Kotlin JNI (jni).
+  ffi: ^2.2.0
+  jni: ^1.1.1
   # Imported by the Pigeon-generated lib/src/generated/prebid_api.g.dart.
   meta: ^1.16.0
+  objective_c: ^9.6.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  # Pinned: CI regenerates the Pigeon API and fails on drift.
-  pigeon: 29.0.8
+  # Pinned: CI regenerates the Pigeon API and fails on drift. The FFI / JNI
+  # generators are pinned to the versions this Pigeon release is built
+  # against; tool/pigeon/*_config.dart imports them and path / pub_semver.
+  pigeon: 30.0.4
+  ffigen: 22.0.0
+  jnigen: 1.0.1
+  swift2objc: 0.3.1
+  swiftgen: 0.2.0
+  path: ^1.9.0
+  pub_semver: ^2.1.4
   mockito: ^5.8.1
   build_runner: ^2.16.2
+  material_ui: ^1.12.0
 
 flutter:
   plugin:

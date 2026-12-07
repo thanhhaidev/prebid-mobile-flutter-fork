@@ -2,15 +2,28 @@ import 'package:pigeon/pigeon.dart';
 
 @ConfigurePigeon(
   PigeonOptions(
+    // Native Interop (Swift FFI, Kotlin JNI): FFIgen and JNIgen resolve the
+    // plugin's native code through the workspace example app.
+    appDirectory: '../../example/',
     dartOut: 'lib/src/generated/prebid_api.g.dart',
     dartPackageName: 'prebid_mobile_sdk',
+    dartOptions: DartOptions(),
     kotlinOut:
         'android/src/main/kotlin/org/prebid/mobile/prebid_mobile_sdk/PrebidApi.g.kt',
     kotlinOptions: KotlinOptions(
       package: 'org.prebid.mobile.prebid_mobile_sdk',
+      useJni: true,
     ),
     swiftOut:
         'ios/prebid_mobile_sdk/Sources/prebid_mobile_sdk/PrebidApi.g.swift',
+    swiftOptions: SwiftOptions(
+      useFfi: true,
+      // The plugin's Swift module (CocoaPods and SwiftPM target name).
+      ffiModuleName: 'prebid_mobile_sdk',
+      // tool/pigeon/ (the FFIgen config script) is in this package, not in
+      // appDirectory: its paths are relative to here.
+      configDirectory: './',
+    ),
   ),
 )
 // =============================================================================

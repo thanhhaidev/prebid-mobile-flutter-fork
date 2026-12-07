@@ -21,6 +21,13 @@ dev_dependencies:
   melos: ^8.9.0
   yaml: ^3.1.4
 
+dependency_overrides:
+  # ffigen 22.0.0 (pinned by Pigeon 30, a dev dependency of prebid_mobile_sdk)
+  # asks for cli_util ^0.4.2 but only uses its `Ansi` class, unchanged in 0.5+;
+  # melos needs cli_util 0.5+. Workspace-only: not part of any published
+  # package.
+  cli_util: ^0.6.2
+
 melos:
   # Local development uses the FVM-pinned SDK (.fvmrc). CI sets
   # MELOS_SDK_PATH=auto to use the Flutter on PATH instead.
@@ -67,20 +74,29 @@ melos:
       run: tool/format_native.sh --check
 
     generate:
-      description: Regenerate the Pigeon API (and format it) in prebid_mobile_sdk.
+      description: >-
+        Regenerate the Pigeon API (and format it) in prebid_mobile_sdk. Native
+        Interop also runs FFIgen (macOS, Xcode) and JNIgen (JDK 17-21, Android
+        SDK), which compiles the plugin's Kotlin through example/android.
       run: >-
         cd packages/prebid_mobile_sdk &&
         dart run pigeon --input pigeons/prebid_api.dart &&
-        dart format lib/src/generated
+        rm -f ios/prebid_mobile_sdk/Sources/prebid_mobile_sdk_objc_gen/*.o &&
+        dart format lib/src/generated tool/pigeon
 
     generate:check:
-      description: Fail if the committed Pigeon output is out of date.
+      description: Fail if the committed Pigeon output is out of date (macOS).
       run: >-
         dart run melos run generate &&
         git diff --exit-code --
         'packages/prebid_mobile_sdk/*.g.dart'
+        'packages/prebid_mobile_sdk/*.g.ffi.dart'
+        'packages/prebid_mobile_sdk/*.g.jni.dart'
         'packages/prebid_mobile_sdk/*.g.kt'
         'packages/prebid_mobile_sdk/*.g.swift'
+        'packages/prebid_mobile_sdk/*.g.m'
+        'packages/prebid_mobile_sdk/*_objc_gen/*.h'
+        'packages/prebid_mobile_sdk/tool/pigeon/*.dart'
 
     publish:check:
       description: pub publish --dry-run for every publishable package.

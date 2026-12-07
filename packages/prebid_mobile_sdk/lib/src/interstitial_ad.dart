@@ -7,6 +7,7 @@ import 'companion/companion_fullscreen_ad.dart';
 import 'fullscreen_controls.dart';
 import 'generated/prebid_api.g.dart';
 import 'internal/fullscreen_ad.dart';
+import 'internal/native_interop.dart';
 import 'internal/ortb.dart';
 import 'internal/pigeon_conversions.dart';
 import 'video_parameters.dart';
@@ -38,9 +39,14 @@ class PrebidInterstitialAd {
     });
   }
 
-  /// The platform channel to the native SDK; tests replace it with a mock.
+  /// The native SDK, through Pigeon's Native Interop; tests replace it with
+  /// a mock. Resolved on first use (a static field is lazy): JNI isn't ready
+  /// before `main()`. Off Android and iOS (a host test, the web) it's the
+  /// platform channel API, whose calls fail with a `PlatformException`.
   @visibleForTesting
-  static InterstitialAdHostApi api = InterstitialAdHostApi();
+  static InterstitialAdHostApi api = nativeInteropAvailable
+      ? InterstitialAdHostApi.createWithNativeInteropApi()
+      : InterstitialAdHostApi();
 
   late final FullscreenAdLifecycle _ad;
 

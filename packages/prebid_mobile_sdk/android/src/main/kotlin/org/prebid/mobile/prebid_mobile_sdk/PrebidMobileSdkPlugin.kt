@@ -6,16 +6,19 @@ import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 
 /**
- * Entry point of the core plugin: registers the Pigeon host APIs and the
- * banner / native platform views, and ties fullscreen ads to the Activity.
+ * Entry point of the core plugin: registers the Pigeon host APIs (Native
+ * Interop, per engine) and the banner / native platform views, and ties
+ * fullscreen ads to the Activity.
  */
 class PrebidMobileSdkPlugin :
     FlutterPlugin,
     ActivityAware {
 
     private var activity: Activity? = null
-    private lateinit var flutterApi: AdFlutterApi
+    private lateinit var dart: DartCalls
+    private lateinit var flutterApi: AdEventSender
     private lateinit var prebidMobileApi: PrebidMobileHostApiImpl
+    private lateinit var targetingApi: TargetingHostApiImpl
     private lateinit var interstitialApi: InterstitialAdHostApiImpl
     private lateinit var rewardedApi: RewardedAdHostApiImpl
     private lateinit var nativeApi: NativeAdHostApiImpl
@@ -27,24 +30,28 @@ class PrebidMobileSdkPlugin :
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         val messenger = binding.binaryMessenger
         val context = binding.applicationContext
-        flutterApi = AdFlutterApi(messenger)
+        dart = DartCalls(binding)
+        flutterApi = dart.adEvents
 
-        prebidMobileApi = PrebidMobileHostApiImpl(context, PrebidEventFlutterApi(messenger), ::releaseAds)
+        prebidMobileApi = PrebidMobileHostApiImpl(context, dart.prebidEvents, ::releaseAds)
+        targetingApi = TargetingHostApiImpl(context)
         interstitialApi = InterstitialAdHostApiImpl(flutterApi) { activity }
         rewardedApi = RewardedAdHostApiImpl(flutterApi) { activity }
         nativeApi = NativeAdHostApiImpl(flutterApi, nativeAdStore)
-        multiformatApi = MultiformatAdHostApiImpl(MultiformatFlutterApi(messenger)) { activity }
+        multiformatApi = MultiformatAdHostApiImpl(dart.multiformatEvents) { activity }
         instreamApi = InstreamVideoAdHostApiImpl()
         bannerApi = BannerAdHostApiImpl(messenger, context) { activity }
 
-        PrebidMobileHostApi.setUp(messenger, prebidMobileApi)
-        TargetingHostApi.setUp(messenger, TargetingHostApiImpl(context))
-        InterstitialAdHostApi.setUp(messenger, interstitialApi)
-        RewardedAdHostApi.setUp(messenger, rewardedApi)
-        NativeAdHostApi.setUp(messenger, nativeApi)
-        MultiformatAdHostApi.setUp(messenger, multiformatApi)
-        InstreamVideoAdHostApi.setUp(messenger, instreamApi)
-        BannerAdHostApi.setUp(messenger, bannerApi)
+        // Pigeon Native Interop: each registration belongs to this engine,
+        // and Dart calls reach the instance of the engine making them.
+        PrebidMobileHostApiRegistrar().register(prebidMobileApi, binding)
+        TargetingHostApiRegistrar().register(targetingApi, binding)
+        InterstitialAdHostApiRegistrar().register(interstitialApi, binding)
+        RewardedAdHostApiRegistrar().register(rewardedApi, binding)
+        NativeAdHostApiRegistrar().register(nativeApi, binding)
+        MultiformatAdHostApiRegistrar().register(multiformatApi, binding)
+        InstreamVideoAdHostApiRegistrar().register(instreamApi, binding)
+        BannerAdHostApiRegistrar().register(bannerApi, binding)
 
         binding.platformViewRegistry.registerViewFactory(
             BANNER_VIEW_TYPE,
@@ -57,21 +64,22 @@ class PrebidMobileSdkPlugin :
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
-        val messenger = binding.binaryMessenger
-        PrebidMobileHostApi.setUp(messenger, null)
-        TargetingHostApi.setUp(messenger, null)
-        InterstitialAdHostApi.setUp(messenger, null)
-        RewardedAdHostApi.setUp(messenger, null)
-        NativeAdHostApi.setUp(messenger, null)
-        MultiformatAdHostApi.setUp(messenger, null)
-        InstreamVideoAdHostApi.setUp(messenger, null)
-        BannerAdHostApi.setUp(messenger, null)
+        // Only this engine's registrations: other engines keep theirs.
+        PrebidMobileHostApiRegistrar().unregister(prebidMobileApi, binding)
+        TargetingHostApiRegistrar().unregister(targetingApi, binding)
+        InterstitialAdHostApiRegistrar().unregister(interstitialApi, binding)
+        RewardedAdHostApiRegistrar().unregister(rewardedApi, binding)
+        NativeAdHostApiRegistrar().unregister(nativeApi, binding)
+        MultiformatAdHostApiRegistrar().unregister(multiformatApi, binding)
+        InstreamVideoAdHostApiRegistrar().unregister(instreamApi, binding)
+        BannerAdHostApiRegistrar().unregister(bannerApi, binding)
         prebidMobileApi.clearEventDelegate()
         prebidMobileApi.clearLogger()
         // Stop auto-refresh timers and viewability polls, which would
         // otherwise keep running (and the engine's objects alive) for the
         // rest of the process.
         releaseAds()
+        dart.cancel()
     }
 
     private fun releaseAds() {

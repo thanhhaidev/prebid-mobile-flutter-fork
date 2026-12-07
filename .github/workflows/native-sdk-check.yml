@@ -1,8 +1,8 @@
 name: Native SDK check
 
 # Opens (or updates) an issue when Prebid publishes a newer Android or iOS SDK
-# than the packages use. Dependabot covers the Android artifacts and new SPM
-# majors, but not CocoaPods or minor iOS releases.
+# than the packages use. Dependabot covers the Android artifacts only; iOS
+# (CocoaPods and SPM) is checked here.
 on:
   schedule:
     - cron: '0 2 * * 1' # Mondays 02:00 UTC

@@ -11,7 +11,7 @@ import org.prebid.mobile.api.rendering.listeners.InterstitialAdUnitListener
 
 /** InterstitialAdHostApi: rendering interstitials (Prebid renders). */
 internal class InterstitialAdHostApiImpl(
-    private val flutterApi: AdFlutterApi,
+    private val flutterApi: AdEventSender,
     private val activity: () -> Activity?,
 ) : InterstitialAdHostApi {
 

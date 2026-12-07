@@ -12,7 +12,7 @@ import UIKit
 /// with the delegate as a fallback.
 final class NativeAdEventForwarder: NSObject, NativeAdEventDelegate {
     private let adId: Int64
-    private let flutterApi: AdFlutterApi
+    private let flutterApi: AdEventSender
 
     private static let checkInterval: TimeInterval = 0.25
     private static let requiredViewableChecks = 5  // 1 s / 0.25 s + 1, as Prebid
@@ -24,7 +24,7 @@ final class NativeAdEventForwarder: NSObject, NativeAdEventDelegate {
     /// Dart widget; 1 until the first report.
     var flutterVisibleFraction: Double = 1
 
-    init(adId: Int64, flutterApi: AdFlutterApi) {
+    init(adId: Int64, flutterApi: AdEventSender) {
         self.adId = adId
         self.flutterApi = flutterApi
     }
@@ -120,7 +120,7 @@ final class NativeAdEventForwarder: NSObject, NativeAdEventDelegate {
 
     private func send(_ name: String) {
         DispatchQueue.main.async { [adId, flutterApi] in
-            flutterApi.onAdEvent(event: AdEvent(adId: adId, eventName: name)) { _ in }
+            flutterApi.onAdEvent(event: AdEvent(adId: adId, eventName: name))
         }
     }
 }

@@ -35,16 +35,16 @@ internal object PluginErrors {
 }
 
 /** Sends ad event [eventName] of [adId] to Dart (no reply expected). */
-internal fun AdFlutterApi.sendAdEvent(
+internal fun AdEventSender.sendAdEvent(
     adId: Long,
     eventName: String,
     error: String? = null,
     winningBid: WinningBidData? = null,
 ) {
-    onAdEvent(AdEvent(adId = adId, eventName = eventName, error = error, winningBid = winningBid)) {}
+    onAdEvent(AdEvent(adId = adId, eventName = eventName, error = error, winningBid = winningBid))
 }
 
-internal fun AdFlutterApi.sendAdFailed(adId: Long, error: String) = sendAdEvent(adId, "onAdFailed", error)
+internal fun AdEventSender.sendAdFailed(adId: Long, error: String) = sendAdEvent(adId, "onAdFailed", error)
 
 /**
  * The fetchDemand result before the SDK has initialized, when Prebid

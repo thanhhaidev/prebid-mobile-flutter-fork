@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Font families bundled in `assets/fonts/` (see pubspec.yaml).
 abstract final class AppFonts {

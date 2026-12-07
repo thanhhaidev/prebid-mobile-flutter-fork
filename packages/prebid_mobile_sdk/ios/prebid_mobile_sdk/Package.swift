@@ -15,15 +15,23 @@ let package = Package(
         .package(url: "https://github.com/prebid/prebid-mobile-ios.git", from: "3.4.1"),
     ],
     targets: [
+        // The Objective-C bridge Pigeon's Native Interop (FFIgen) generates;
+        // SwiftPM can't mix it with the Swift target.
+        .target(
+            name: "prebid_mobile_sdk_objc_gen",
+            dependencies: [],
+            publicHeadersPath: "."
+        ),
         .target(
             name: "prebid_mobile_sdk",
             dependencies: [
+                "prebid_mobile_sdk_objc_gen",
                 .product(name: "FlutterFramework", package: "FlutterFramework"),
                 .product(name: "PrebidMobile", package: "prebid-mobile-ios"),
             ],
             resources: [
                 .process("Resources")
             ]
-        )
+        ),
     ]
 )

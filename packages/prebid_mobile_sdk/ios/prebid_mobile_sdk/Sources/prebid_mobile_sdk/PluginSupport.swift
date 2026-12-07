@@ -102,10 +102,3 @@ enum InFlightAdUnits {
         units.removeValue(forKey: id)
     }
 }
-
-extension AdFlutterApi {
-    /// Reports `onAdFailed` with [error] for [adId].
-    func sendAdFailed(_ adId: Int64, _ error: String) {
-        onAdEvent(event: AdEvent(adId: adId, eventName: "onAdFailed", error: error)) { _ in }
-    }
-}

@@ -4,7 +4,7 @@
 //
 // The full example app, with every ad format and integration, is in the
 // repository: https://github.com/prebid/prebid-mobile-flutter/tree/main/example
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:prebid_mobile_sdk/prebid_mobile_sdk.dart';
 
 Future<void> main() async {
